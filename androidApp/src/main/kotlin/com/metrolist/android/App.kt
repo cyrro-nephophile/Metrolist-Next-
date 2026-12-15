@@ -91,7 +91,6 @@ import timber.log.Timber
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
-import com.metrolist.shared.BuildConfig as SharedBuildConfig
 
 class App :
     Application(),
