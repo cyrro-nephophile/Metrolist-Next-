@@ -261,9 +261,7 @@ class MainActivity : ComponentActivity() {
                 prefetchIncomingAudio(
                     song = song,
                     wantVideo = Settings.shared.videoViewerVisible,
-                    canPlayLocally =
-                        PlaybackNetworkStateStore.current.connected &&
-                            !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive,
+                    canPlayLocally = PlaybackNetworkStateStore.current.connected,
                 ) { source ->
                     get<StreamResolver>().resolve(
                         source.id,
