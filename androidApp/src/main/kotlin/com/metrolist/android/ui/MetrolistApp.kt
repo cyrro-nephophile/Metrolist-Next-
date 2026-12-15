@@ -210,8 +210,6 @@ import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
-import com.metrolist.android.ui.screens.RecognitionHistoryScreen
-import com.metrolist.android.ui.screens.RecognitionScreen
 import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -1265,10 +1263,6 @@ fun MetrolistApp(
                                 navigator.navigate(Screen.BackupRestore)
                             }
 
-                            IncomingDestination.Recognition -> {
-                                navigator.navigate(Screen.Recognition)
-                            }
-
                             IncomingDestination.LastFm -> {
                                 navigator.navigate(Screen.LastFm)
                             }
@@ -1417,7 +1411,7 @@ fun MetrolistApp(
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
-                                onSearchLongClick = { navigator.navigate(Screen.Recognition) },
+                                onSearchLongClick = {},
                                 floatingNavigation = useFloatingNavBar,
                                 onFloatingNavigationOccupiedHeightChanged = {
                                     floatingNavBarHeight = it
@@ -2302,8 +2296,6 @@ sealed class IncomingDestination {
 
     object BackupRestore : IncomingDestination()
 
-    object Recognition : IncomingDestination()
-
     object LastFm : IncomingDestination()
 
     object Player : IncomingDestination()
@@ -2420,10 +2412,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_BACKUP_RESTORE -> {
             IncomingDestination.BackupRestore
-        }
-
-        MainActivity.ACTION_RECOGNITION -> {
-            IncomingDestination.Recognition
         }
 
         MainActivity.ACTION_LASTFM -> {
@@ -2554,7 +2542,7 @@ fun getEntryProvider(
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
-                onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
+                onNavigateToRecognition = {},
                 onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
@@ -2641,15 +2629,6 @@ fun getEntryProvider(
             )
         }
 
-        entry<Screen.Recognition>(metadata = navTabMetadata) {
-            RecognitionScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToHistory = { navigator.navigate(Screen.RecognitionHistory) },
-            )
-        }
-        entry<Screen.RecognitionHistory>(metadata = navTabMetadata) {
-            RecognitionHistoryScreen(onNavigateBack = { navigator.goBack() })
-        }
         entry<Screen.History>(metadata = navTabMetadata) {
             HistoryScreen(onNavigateBack = { navigator.goBack() })
         }
