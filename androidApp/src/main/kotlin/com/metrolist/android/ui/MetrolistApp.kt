@@ -205,7 +205,6 @@ import com.metrolist.android.ui.screens.DownloadsScreen
 import com.metrolist.android.ui.screens.HistoryScreen
 import com.metrolist.android.ui.screens.HomeScreen
 import com.metrolist.android.ui.screens.HomeSectionScreen
-import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
@@ -265,8 +264,6 @@ import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
-import com.metrolist.shared.generated.resources.lastfm_session_expired_description
-import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.listen_together_guest_choice_message
 import com.metrolist.shared.generated.resources.listen_together_guest_choice_title
@@ -298,7 +295,6 @@ import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
-import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -394,7 +390,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import coil3.compose.AsyncImage as CoilAsyncImage
-import com.metrolist.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 
@@ -543,33 +538,6 @@ fun MetrolistApp(
                 },
                 dismissButton = {
                     TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.action_not_now))
-                    }
-                },
-            )
-        }
-        PopupVisibility(
-            visible =
-                ScrobbleSessions.showLastFmExpiredNotice.collectAsState().value &&
-                    !YouTubeSessionState.showExpiredSessionNotice.collectAsState().value,
-        ) {
-            AlertDialog(
-                onDismissRequest = ScrobbleSessions::dismissLastFmExpiredNotice,
-                title = { Text(stringResource(Res.string.lastfm_session_expired_title)) },
-                text = { Text(stringResource(Res.string.lastfm_session_expired_description)) },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            ScrobbleSessions.dismissLastFmExpiredNotice()
-                            navigator.navigate(Screen.LastFm)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.action_login))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.action_not_now))
                     }
                 },
@@ -1261,10 +1229,6 @@ fun MetrolistApp(
 
                             IncomingDestination.BackupRestore -> {
                                 navigator.navigate(Screen.BackupRestore)
-                            }
-
-                            IncomingDestination.LastFm -> {
-                                navigator.navigate(Screen.LastFm)
                             }
 
                             IncomingDestination.Player -> {
@@ -2296,8 +2260,6 @@ sealed class IncomingDestination {
 
     object BackupRestore : IncomingDestination()
 
-    object LastFm : IncomingDestination()
-
     object Player : IncomingDestination()
 
     data class Search(
@@ -2412,10 +2374,6 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_BACKUP_RESTORE -> {
             IncomingDestination.BackupRestore
-        }
-
-        MainActivity.ACTION_LASTFM -> {
-            IncomingDestination.LastFm
         }
 
         else -> {
@@ -2710,21 +2668,6 @@ fun getEntryProvider(
             }
         }
 
-        entry<Screen.Integrations>(metadata = navTabMetadata) {
-            IntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-            )
-        }
-
-        entry<Screen.Discord>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.DISCORD,
-            )
-        }
-
         entry<Screen.Playlist>(metadata = navTabMetadata + detailViewModelMetadata) { playlist ->
             val builtin = BuiltinPlaylist.fromId(playlist.id)
             val collectionType = builtin?.collectionType
@@ -2789,22 +2732,6 @@ fun getEntryProvider(
 
         entry<Screen.UpdateDetails>(metadata = navTabMetadata) {
             UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
-        }
-
-        entry<Screen.LastFm>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
-        }
-
-        entry<Screen.ListenBrainz>(metadata = navTabMetadata) {
-            SettingsIntegrationsScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToListenTogether = { navigator.navigate(Screen.ListenTogetherSettings) },
-                initialPage = SettingsPageId.SCROBBLING,
-            )
         }
 
         entry<Screen.ListenTogether>(metadata = navTabMetadata) {
