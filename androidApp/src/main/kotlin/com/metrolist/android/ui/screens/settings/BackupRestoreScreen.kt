@@ -485,17 +485,30 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     fun handleLinkOrTextSubmitted(rawInput: String) {
         val trimmed = rawInput.trim()
         if (trimmed.isBlank()) return
+        if (!UnifiedPlaylistImporter.isYouTubePlaylistInput(trimmed)) {
+            errorDetails = importErrorMessage(ImportException(ImportErrorKey.InvalidYouTubeUrl)) to emptyList()
+            return
+        }
         reportPreparationStartFailure(
             AndroidPlaylistImportTransfer.prepareForeground(
                 context = context,
                 playlistTitle = youtubeSource,
                 source = youtubeSource,
                 type = PlaylistImportPreparationType.IMPORT_DATA,
-            ) { update ->
-                playlistImportManager
-                    .prepareFromInput(trimmed) { loaded, total ->
-                        update(ImportProgressState.LoadingTracks(youtubeSource, loaded, total))
-                    }.getOrThrow()
+            ) {
+                val (title, songs, coverUrl) = playlistImportManager.loadYouTubePlaylist(trimmed).getOrThrow()
+                ImportedPlaylistData(
+                    title = title,
+                    tracks = songs.map { song ->
+                        PlaylistImportManager.CsvTrack(
+                            song.title,
+                            song.artists.joinToString { it.name },
+                            song.id,
+                        )
+                    },
+                    source = youtubeSource,
+                    coverUrl = coverUrl,
+                )
             },
         )
     }
