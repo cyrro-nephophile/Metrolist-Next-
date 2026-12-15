@@ -192,7 +192,6 @@ import com.metrolist.android.ui.components.calculateNavigationContentInset
 import com.metrolist.android.ui.components.shouldUseDesktopCaption
 import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.player.AndroidPlayerPlatform
-import com.metrolist.android.ui.screens.AboutArtistScreen
 import com.metrolist.android.ui.screens.AlbumScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
 import com.metrolist.android.ui.screens.AutoPlaylistScreen
@@ -2472,20 +2471,6 @@ fun getEntryProvider(
                     onNavigateToBrowse = { browseId, params, title ->
                         navigator.navigateFrom(artist, Screen.Browse(browseId, params, title, artistId = artist.id))
                     },
-                    onNavigateToAboutArtist = { item ->
-                        navigator.navigateFrom(artist, Screen.AboutArtist(item.id, item.title, item))
-                    },
-                )
-            }
-        }
-
-        entry<Screen.AboutArtist>(metadata = navTabMetadata + detailViewModelMetadata) { aboutArtist ->
-            CompositionLocalProvider(LocalNavVisibilityScope provides LocalNavAnimatedContentScope.current) {
-                AboutArtistScreen(
-                    artistId = aboutArtist.id,
-                    artistName = aboutArtist.name,
-                    initialInfo = aboutArtist.artist,
-                    onBackClick = { navigator.goBack() },
                 )
             }
         }
