@@ -253,7 +253,6 @@ class AndroidPlayerPlatform(
             onDismiss = onDismiss,
             onNavigateToAlbum = onNavigateToAlbum,
             onNavigateToArtist = onNavigateToArtist,
-            onNavigateToListenTogether = onNavigateToListenTogether,
             onShowSongDetails = onShowSongDetails,
             extraActions = extraActions,
         )
