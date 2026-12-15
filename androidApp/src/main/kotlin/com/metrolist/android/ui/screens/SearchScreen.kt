@@ -549,12 +549,7 @@ fun SearchScreen(
                             }
                         },
                         itemContainer = itemContainer,
-                        onMicrophoneClick =
-                            if (voiceSearchEnabled) {
-                                launchVoiceSearch
-                            } else {
-                                { navigator.navigate(Screen.Recognition) }
-                            },
+                        onMicrophoneClick = if (voiceSearchEnabled) launchVoiceSearch else null,
                         focusRequester = focusRequester,
                         searchBarEndPadding = searchBarEndPadding,
                         modifier = Modifier.fillMaxSize(),
