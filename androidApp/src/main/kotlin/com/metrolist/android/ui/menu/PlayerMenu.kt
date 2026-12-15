@@ -152,7 +152,6 @@ fun PlayerMenu(
     extraActions: List<PlayerMenuAction> = emptyList(),
 ) {
     val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
-    val suggestedToHostText = stringResource(Res.string.suggested_to_host)
 
     val uiState by playerViewModel.uiState.collectAsState()
     val currentSong = uiState.currentSong
@@ -228,7 +227,7 @@ fun PlayerMenu(
                                 pitch = playbackPitch,
                                 onSpeedChange = onPlaybackSpeedChange,
                                 onPitchChange = onPlaybackPitchChange,
-                                speedEnabled = !isInListenTogetherRoom,
+                                speedEnabled = true,
                                 varispeed = Settings.shared.varispeed,
                                 onDone = onBack,
                             )
@@ -286,7 +285,7 @@ fun PlayerMenu(
                             onSpeedChange = onPlaybackSpeedChange,
                             pitch = playbackPitch,
                             onPitchChange = onPlaybackPitchChange,
-                            speedEnabled = !isInListenTogetherRoom,
+                            speedEnabled = true,
                             varispeed = Settings.shared.varispeed,
                             onBack = { showPlaybackSpeed = false },
                         )
@@ -427,7 +426,7 @@ fun PlayerMenu(
                                 )
                             }
 
-                            if (uiState.isVideoModeActive && !isInListenTogetherRoom) {
+                            if (uiState.isVideoModeActive && true) {
                                 item {
                                     PlayerMenuActionGroup(
                                         actions =
