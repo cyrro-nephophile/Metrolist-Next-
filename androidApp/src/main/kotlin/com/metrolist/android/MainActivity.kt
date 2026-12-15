@@ -52,9 +52,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.lifecycleScope
-import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.display.applyRefreshRatePreference
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.OnboardingDestination
 import com.metrolist.android.onboarding.OnboardingScreen
@@ -65,7 +63,6 @@ import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.toAndroidContentHints
 import com.metrolist.android.ui.IncomingDestination
 import com.metrolist.android.ui.MetrolistApp
-import com.metrolist.android.ui.screens.settings.DiscordLoginFlow
 import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.toIncomingDestination
 import com.metrolist.android.utils.CrashHandler
@@ -117,7 +114,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_IMPORT_RESULT_MESSAGE = "import_result_message"
         const val ACTION_DOWNLOADS = "com.metrolist.music.action.DOWNLOADS"
         const val ACTION_DOWNLOADS_CANCEL_ALL = "com.metrolist.music.action.DOWNLOADS_CANCEL_ALL"
-        const val ACTION_LISTEN_TOGETHER = "com.metrolist.music.action.LISTEN_TOGETHER"
         const val ACTION_LIBRARY = "com.metrolist.music.action.LIBRARY"
         const val ACTION_UPDATES = "com.metrolist.music.action.UPDATES"
         const val EXTRA_UPDATE_INSTALL_ERROR = "update_install_error"
@@ -235,8 +231,6 @@ class MainActivity : ComponentActivity() {
                     recreate()
                     return@run
                 }
-                consumeDiscordCallback(intent)
-                app.restoreDeviceConnectIfEnabled()
                 prepareIncomingPlayback()
                 showContent()
             }
@@ -412,10 +406,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun consumeDiscordCallback(callback: Intent) {
-        if (DiscordLoginFlow.handleCallback(callback) && intent === callback) {
-            incomingIntentState.value = null
-            setIntent(Intent(this, MainActivity::class.java))
-        }
-    }
 }
