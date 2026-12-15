@@ -104,10 +104,6 @@ import com.metrolist.shared.generated.resources.foreign_import_desc
 import com.metrolist.shared.generated.resources.foreign_import_title
 import com.metrolist.shared.generated.resources.import_action_start
 import com.metrolist.shared.generated.resources.import_connect_amazon_music_account
-import com.metrolist.shared.generated.resources.import_connect_apple_music_account
-import com.metrolist.shared.generated.resources.import_connect_deezer_account
-import com.metrolist.shared.generated.resources.import_connect_spotify_account
-import com.metrolist.shared.generated.resources.import_connect_tidal_account
 import com.metrolist.shared.generated.resources.import_destination_favorites
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
@@ -115,16 +111,6 @@ import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
-import com.metrolist.shared.generated.resources.import_paste_amazon_hint
-import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
-import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
-import com.metrolist.shared.generated.resources.import_paste_apple_music_link
-import com.metrolist.shared.generated.resources.import_paste_deezer_hint
-import com.metrolist.shared.generated.resources.import_paste_deezer_link
-import com.metrolist.shared.generated.resources.import_paste_spotify_hint
-import com.metrolist.shared.generated.resources.import_paste_spotify_link
-import com.metrolist.shared.generated.resources.import_paste_tidal_hint
-import com.metrolist.shared.generated.resources.import_paste_tidal_prompt
 import com.metrolist.shared.generated.resources.import_paste_youtube_hint
 import com.metrolist.shared.generated.resources.import_paste_youtube_link
 import com.metrolist.shared.generated.resources.import_playlists
