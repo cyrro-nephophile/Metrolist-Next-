@@ -1,17 +1,12 @@
 package com.metrolist.android.ui.player
 
-import android.Manifest
 import android.app.Activity
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
-import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
@@ -31,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -42,14 +36,11 @@ import androidx.media3.datasource.ByteArrayDataSource
 import androidx.media3.datasource.DataSource
 import com.metrolist.android.App
 import com.metrolist.android.LocalPlaylistAdder
-import com.metrolist.android.deviceconnect.AndroidDeviceConnect
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.SongMenu
-import com.metrolist.android.ui.screens.PlayerDeviceConnectSheet
 import com.metrolist.android.ui.theme.SystemBarAppearance
 import com.metrolist.android.utils.shareImage
 import com.metrolist.shared.api.artwork.CanvasContentSource
@@ -58,21 +49,17 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.cast_permission_required
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.remove_from_queue
 import com.metrolist.shared.generated.resources.share_lyrics
 import com.metrolist.shared.generated.resources.share_song_to_story
-import com.metrolist.shared.listentogether.ListenTogetherManager
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
-import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
 import com.metrolist.shared.viewmodels.LyricsUiState
@@ -92,25 +79,15 @@ import com.metrolist.shared.ui.menu.LyricsMenu as SharedLyricsMenu
 class AndroidPlayerPlatform(
     private val activity: Activity?,
     private val playerConnection: PlayerConnection,
-    private val listenTogetherManager: ListenTogetherManager?,
 ) : PlayerPlatform {
     override val supportsVideoPlayback = true
-    override val supportsCasting = true
+    override val supportsCasting = false
 
     @Composable
-    override fun isListenTogetherGuest(): Boolean {
-        val manager = listenTogetherManager
-        val role by manager?.role?.collectAsState() ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-        val isInRoom by manager?.isInRoom?.collectAsState() ?: remember { mutableStateOf(false) }
-        return isInRoom && role == ListenTogetherRoomRole.GUEST
-    }
+    override fun isListenTogetherGuest(): Boolean = false
 
     @Composable
-    override fun isDeviceConnectActive(): Boolean {
-        val state by AndroidDeviceConnect.manager.remote.state
-            .collectAsState()
-        return state.sessionId != null
-    }
+    override fun isDeviceConnectActive(): Boolean = false
 
     @Composable
     override fun isTouchExplorationEnabled(): Boolean {
@@ -155,30 +132,7 @@ class AndroidPlayerPlatform(
     }
 
     @Composable
-    override fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit {
-        val castPermissionRequiredText = stringResource(Res.string.cast_permission_required)
-
-        val context = LocalContext.current
-        val permissionLauncher =
-            rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                if (granted && Settings.shared.castEnabled) {
-                    onShowCastDialog()
-                } else {
-                    Toast.makeText(context, castPermissionRequiredText, Toast.LENGTH_SHORT).show()
-                }
-            }
-        return launch@{
-            if (!Settings.shared.castEnabled) return@launch
-            if (
-                Build.VERSION.SDK_INT < 37 ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
-            ) {
-                onShowCastDialog()
-            } else {
-                permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
-            }
-        }
-    }
+    override fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit = { }
 
     @Composable
     override fun PlayerWindowEffects(
@@ -452,7 +406,7 @@ class AndroidPlayerPlatform(
     override fun DeviceConnectSheet(
         onDismiss: () -> Unit,
         onNavigateToIntegrations: () -> Unit,
-    ) = PlayerDeviceConnectSheet(onDismissRequest = onDismiss, onNavigateToIntegrations = onNavigateToIntegrations)
+    ) = Unit
 
     @Composable
     override fun ModalSheet(
@@ -532,15 +486,12 @@ class AndroidPlayerPlatform(
             onGoToArtist = onGoToArtist,
             onRemove = onRemoveFromQueue,
             removeLabel = stringResource(Res.string.remove_from_queue),
-            additionalActions = listOfNotNull(listenTogetherMenuAction(onDismiss, onNavigateToListenTogether)),
+            additionalActions = emptyList(),
         )
     }
 
     override fun prepareListenTogetherQueueImport(
         title: String,
         songs: List<SongItem>,
-    ) {
-        val manager = listenTogetherManager ?: AndroidListenTogetherManager.initialize(activity ?: App.instance, playerConnection)
-        manager.prepareQueueImport(title, songs)
-    }
+    ) = Unit
 }
