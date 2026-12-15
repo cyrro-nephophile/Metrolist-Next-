@@ -386,10 +386,6 @@ class MainActivity : ComponentActivity() {
         incomingPlaybackSong = null
         setIntent(intent)
         incomingIntentState.value = intent
-        lifecycleScope.launch {
-            if (!awaitStartup()) return@launch
-            (application as App).recovery.run { consumeDiscordCallback(intent) }
-        }
     }
 
     private suspend fun awaitStartup(): Boolean {
