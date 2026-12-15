@@ -3,7 +3,6 @@ package com.metrolist.android.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.metrolist.android.data.PlayHistoryRepository
-import com.metrolist.shared.api.lastfm.LastFmHistoryCache
 import com.metrolist.shared.api.lastfm.LastFmListen
 import com.metrolist.shared.db.HistoryAlbumStatistic
 import com.metrolist.shared.db.HistoryArtistStatistic
@@ -60,7 +59,7 @@ class StatsViewModel internal constructor(
     private val loadRecent: suspend () -> List<PlayHistoryEntry>,
     private val loadSongs: suspend (List<HistoryStatGroup>) -> List<SongItem>,
     private val syncHistory: suspend () -> HistorySyncOutcome = { HistorySyncOutcome.UNCHANGED },
-    private val loadLastFm: suspend (Long, Long) -> List<LastFmListen> = LastFmHistoryCache::listens,
+    private val loadLastFm: suspend (Long, Long) -> List<LastFmListen> = { _, _ -> emptyList() },
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
     constructor(
@@ -119,8 +118,7 @@ class StatsViewModel internal constructor(
                     val initialVersion = BlockedContent.version.value
                     var recent = loadRecent()
                     showSnapshot(loadSnapshot(sinceMs, untilMs, emptyList()), period, mode, dateRange, recent)
-                    // Run Last.fm and YouTube history sync concurrently so local numbers show first
-                    // and neither source blocks the other.
+                    // Sync YouTube history without waiting for any external listening service.
                     var lastFm = emptyList<LastFmListen>()
                     val publishMutex = Mutex()
 
