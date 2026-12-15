@@ -36,11 +36,6 @@ import kotlin.time.Duration.Companion.milliseconds
 
 internal enum class PlaylistImportPreparationType {
     IMPORT_DATA,
-    ACCOUNT_PLAYLISTS,
-    SPOTIFY_PLAYLISTS,
-    SPOTIFY_TRACKS,
-    APPLE_PLAYLISTS,
-    APPLE_TRACKS,
 }
 
 internal data class PlaylistImportPreparationResult(
