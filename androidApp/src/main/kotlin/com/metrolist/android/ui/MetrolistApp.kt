@@ -167,7 +167,6 @@ import com.metrolist.android.LocalPlayerExpandedOrExpanding
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.MainActivity
-import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.playback.AndroidPlaybackController
@@ -243,7 +242,6 @@ import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.isHistoryPlaylistId
-import com.metrolist.shared.deviceconnect.DeviceConnectPairingHost
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
@@ -256,7 +254,6 @@ import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
-import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.menu_stop
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
@@ -457,12 +454,6 @@ fun MetrolistApp(
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
-        val deviceConnectState by AndroidDeviceConnect.manager.state.collectAsState()
-        DeviceConnectPairingHost(
-            state = deviceConnectState,
-            onApprovePairing = AndroidDeviceConnect.manager::approvePairing,
-            onRejectPairing = AndroidDeviceConnect.manager::rejectPairing,
-        )
         val initialStartRoute = remember { resolveAndPersistStartupScreen() }
         val topLevelRoutes = remember { setOf(Screen.Home, Screen.Search, Screen.Library, Screen.EasterEgg) }
         val navigationState =
@@ -951,7 +942,6 @@ fun MetrolistApp(
                                 navigator.navigate(Screen.SwitchChannel)
                             },
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
-                            onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onLogout = {
                                 coroutineScope.launch {
