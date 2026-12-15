@@ -5,6 +5,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.listentogether.ListenTogetherManager
 
 /** Includes the area below the mini player without adding Scaffold padding. */
 val LocalMiniPlayerBottomInset: ProvidableCompositionLocal<Dp> = compositionLocalOf { 0.dp }
@@ -14,6 +15,8 @@ val LocalPlayerExpanded: ProvidableCompositionLocal<Boolean> = compositionLocalO
 
 /** Includes expansion in progress so navigation can release focus. */
 val LocalPlayerExpandedOrExpanding: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
+
+val LocalListenTogetherManager: ProvidableCompositionLocal<ListenTogetherManager?> = compositionLocalOf { null }
 
 
 /** Requires the app-root provider; reading outside it fails. */
