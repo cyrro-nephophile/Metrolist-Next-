@@ -55,9 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
-import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
@@ -73,7 +71,6 @@ import com.metrolist.shared.generated.resources.could_not_queue_download
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.download_not_found
 import com.metrolist.shared.generated.resources.equalizer
-import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.music_video_quality_auto
 import com.metrolist.shared.generated.resources.music_video_quality_resolution
 import com.metrolist.shared.generated.resources.music_video_resolution
@@ -93,7 +90,6 @@ import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.volume
-import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.MusicVideoQuality
@@ -123,7 +119,6 @@ import com.metrolist.shared.ui.menu.dislikeMenuAction
 import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
-import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
@@ -175,13 +170,7 @@ fun PlayerMenu(
     val downloadManager: SongDownloadManager = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
-    val listenTogetherManager = LocalListenTogetherManager.current
-    val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
-        ?: remember { mutableStateOf(ListenTogetherRoomRole.NONE) }
-    val isInListenTogetherRoom by listenTogetherManager?.isInRoom?.collectAsState()
-        ?: remember { mutableStateOf(false) }
-
-    val isGuest = isInListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
+    val isGuest = false
 
     val systemEqualizerUnavailable = stringResource(Res.string.system_equalizer_unavailable)
     val systemEqualizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
@@ -413,20 +402,6 @@ fun PlayerMenu(
                                 )
                             }
 
-                            if (isGuest) {
-                                item {
-                                    PlayerMenuActionGroup(
-                                        actions =
-                                            listOf(
-                                                suggestToHostMenuAction(onDismiss) {
-                                                    currentSong?.toSongItem()?.let { AndroidListenTogetherManager.suggestTrack(it) }
-                                                    Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()
-                                                },
-                                            ),
-                                    )
-                                }
-                            }
-
                             deleteUploadAction?.let { action ->
                                 item { PlayerMenuActionGroup(actions = listOf(action)) }
                             }
@@ -557,24 +532,6 @@ fun PlayerMenu(
                                             )?.let(::add)
                                         },
                                 )
-                            }
-
-                            if (Settings.shared.listenTogetherEnabled) {
-                                item {
-                                    PlayerMenuActionGroup(
-                                        actions =
-                                            listOf(
-                                                PlayerMenuAction(
-                                                    icon = MetrolistIcons.Default.Groups,
-                                                    title = stringResource(Res.string.listen_together),
-                                                    onClick = {
-                                                        onDismiss()
-                                                        onNavigateToListenTogether()
-                                                    },
-                                                ),
-                                            ),
-                                    )
-                                }
                             }
 
                             item {
